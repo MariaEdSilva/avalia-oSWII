@@ -1,5 +1,12 @@
 # Avaliação prática — SW II
 
+MARIA EDUARDA SILVA DE SOUZA
+LUKA DE MOURA
+3º INFONET
+
+
+
+
 ## Desafio
 Complete a API de tarefas e os testes em quatro aulas de 50 minutos, em dupla.
 O projeto é uma base intencionalmente incompleta: os TODOs são parte da avaliação.
@@ -77,4 +84,3 @@ Dados em memória são perdidos ao reiniciar. As tarefas são compartilhadas ent
 os usuários autenticados; não há separação por proprietário.
 Credenciais e chave local são apenas para demonstração. Não publicar esta base
 como serviço de produção. O modo debug é destinado à execução local.
-

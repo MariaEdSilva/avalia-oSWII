@@ -49,12 +49,12 @@ def create_app(test_config=None):
         if not isinstance(usuario, str) or not isinstance(senha, str):
             return jsonify({"erro": "Informe usuário e senha como texto."}), 400
 
-        # TODO 1: buscar o hash em usuarios.get(usuario).
-        # TODO 2: verificar a senha com check_password_hash(hash, senha).
-        # Credenciais incorretas: retornar erro em JSON e status 401.
-        # Credenciais corretas: criar token com create_access_token(identity=usuario).
-        # Retornar {"access_token": token} e status 200.
-        return jsonify({"erro": "Login ainda não implementado."}), 501
+        senha_hash = usuarios.get(usuario)
+        if not senha_hash or not check_password_hash(senha_hash, senha):
+                    return jsonify({"erro": "Credenciais incorretas."}), 401
+
+        token = create_access_token(identity=usuario)
+        return jsonify({"access_token": token}), 200
 
     @app.get("/tarefas")
     def listar_tarefas():
@@ -62,18 +62,26 @@ def create_app(test_config=None):
         return jsonify(tarefas), 200
 
     @app.post("/tarefas")
-    # TODO 3: adicionar aqui o decorador @jwt_required().
+    @jwt_required()
     def cadastrar_tarefa():
         dados = request.get_json(silent=True)
         if not isinstance(dados, dict):
             return jsonify({"erro": "Envie um objeto JSON."}), 400
 
-        # TODO 4: obter titulo, verificar se é texto e aplicar strip().
-        # Se ausente, vazio ou composto só de espaços: retornar erro e status 400.
-        # TODO 5: gerar um ID único (maior ID atual + 1).
-        # Criar {"id": ..., "titulo": ..., "situacao": "pendente"}.
-        # Adicionar à lista tarefas e retornar a tarefa com status 201.
-        return jsonify({"erro": "Cadastro ainda não implementado."}), 501
+        titulo = dados.get("titulo")
+        if not isinstance(titulo, str) or not titulo.strip():
+            return jsonify({"erro": "Título inválido ou ausente."}), 400
+        
+        titulo_limpo = titulo.strip()
+
+        novo_id = max((t["id"] for t in tarefas), default=0) + 1
+        nova_tarefa = {
+            "id": novo_id,
+            "titulo": titulo_limpo,
+            "situacao": "pendente"
+        }
+        tarefas.append(nova_tarefa)
+        return jsonify(nova_tarefa), 201
 
     return app
 

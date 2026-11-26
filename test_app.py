@@ -29,29 +29,51 @@ def test_consulta_tarefas(client):
 
 
 def test_login_correto(client):
-    # POST /login: verificar status 200 e token como texto não vazio.
-    pytest.fail("TODO: implementar teste de login correto")
+    resposta = client.post("/login", json={"usuario": "aluno", "senha": "123456"})
+    assert resposta.status_code == 200
+    dados = resposta.get_json()
+    assert "access_token" in dados
+    assert isinstance(dados["access_token"], str)
+    assert len(dados["access_token"]) > 0
 
 
 def test_login_senha_incorreta(client):
-    # Verificar status 401 e ausência de access_token.
-    pytest.fail("TODO: implementar teste de senha incorreta")
+    resposta = client.post("/login", json={"usuario": "aluno", "senha": "senhaerrada"})
+    assert resposta.status_code == 401
+    dados = resposta.get_json()
+    assert "access_token" not in dados
 
 
 def test_cadastro_sem_token(client):
-    # Enviar um título válido sem Authorization.
-    # Verificar status 401 e que a lista permaneceu igual.
-    pytest.fail("TODO: implementar teste de cadastro sem token")
+    tarefas_antes = client.get("/tarefas").get_json()
+    resposta = client.post("/tarefas", json={"titulo": "Tarefa Sem Token"})
+    assert resposta.status_code == 401
+    tarefas_depois = client.get("/tarefas").get_json()
+    assert len(tarefas_depois) == len(tarefas_antes)
 
 
 def test_cadastro_com_token(client, auth_headers):
-    # Usar client.post(..., json={...}, headers=auth_headers).
-    # Verificar 201, título, situação e ID diferente dos existentes.
-    # Consultar GET /tarefas e confirmar que a nova tarefa foi persistida.
-    pytest.fail("TODO: implementar teste de cadastro autenticado")
+    resposta = client.post(
+        "/tarefas",
+        json={"titulo": "Revisar os testes da API"},
+        headers=auth_headers
+    )
+    assert resposta.status_code == 201
+    dados = resposta.get_json()
+    assert dados["titulo"] == "Revisar os testes da API"
+    assert dados["situacao"] == "pendente"
+    assert "id" in dados
+
+    consulta = client.get("/tarefas")
+    assert consulta.status_code == 200
+    lista = consulta.get_json()
+    assert any(t["id"] == dados["id"] and t["titulo"] == "Revisar os testes da API" for t in lista)
 
 
 @pytest.mark.parametrize("dados", [{}, {"titulo": ""}, {"titulo": "   "}])
 def test_cadastro_titulo_vazio(client, auth_headers, dados):
-    # Enviar cada caso com token válido; verificar 400 e lista inalterada.
-    pytest.fail("TODO: implementar teste de título ausente ou vazio")
+    tarefas_antes = client.get("/tarefas").get_json()
+    resposta = client.post("/tarefas", json=dados, headers=auth_headers)
+    assert resposta.status_code == 400
+    tarefas_depois = client.get("/tarefas").get_json()
+    assert len(tarefas_depois) == len(tarefas_antes)
